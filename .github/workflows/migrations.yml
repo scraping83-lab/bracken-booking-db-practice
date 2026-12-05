@@ -47,7 +47,7 @@ jobs:
       - run: pytest -q
       - name: Summary
         if: always()
-        run: cat migration.log >> "$GITHUB_STEP_SUMMARY"
+        run: cat migration.log >> "$GITHUB_STEP_SUMMARY" || echo "No migrations were applied"
 
   fresh-vs-upgrade:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
