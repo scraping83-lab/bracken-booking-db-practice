@@ -1,0 +1,48 @@
+name: Migrations
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bookings
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:***@localhost:5432/bookings
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check migration numbers
+        run: python scripts/check_lock.py
+      - name: Apply migrations
+        run: python scripts/migrate.py --database-url "$DATABASE_URL" | tee migration.log
+      - name: Re-apply must be a no-op
+        run: python scripts/migrate.py --database-url "$DATABASE_URL"
+      - name: Check the schema against the expected one
+        run: python scripts/check_drift.py --database-url "$DATABASE_URL"
+      - run: pytest -q
+      - name: Summary
+        if: always()
+        run: cat migration.log >> "$GITHUB_STEP_SUMMARY"
