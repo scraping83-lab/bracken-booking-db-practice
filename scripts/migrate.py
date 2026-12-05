@@ -24,7 +24,7 @@ def main():
     args = parser.parse_args()
     files = sorted(MIGRATIONS.glob("*.sql"))
     if args.through:
-        files = [p for p in files if p.name <= args.through]
+        files = [p for p in files if p.name.split("_")[0] <= args.through]
     with psycopg.connect(args.database_url) as conn:
         done = applied(conn)
         count = 0
