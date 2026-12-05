@@ -37,7 +37,9 @@ jobs:
       - name: Check migration numbers
         run: python scripts/check_lock.py
       - name: Apply migrations
-        run: python scripts/migrate.py --database-url "$DATABASE_URL" | tee migration.log
+        run: |
+          set -o pipefail
+          python scripts/migrate.py --database-url "$DATABASE_URL" | tee migration.log
       - name: Re-apply must be a no-op
         run: python scripts/migrate.py --database-url "$DATABASE_URL"
       - name: Check the schema against the expected one
