@@ -6,6 +6,7 @@
   "bookings.room: text",
   "bookings.total_cents: integer",
   "bookings.created_at: timestamp with time zone",
+  "bookings.payment_ref: text",
   "guests.id: integer",
   "guests.email: text",
   "guests.full_name: text",
